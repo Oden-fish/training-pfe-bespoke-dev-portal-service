@@ -35,7 +35,8 @@
     // Go の module のキャッシュ(Go のリポジトリで共通)。コンテナを作り直しても再ダウンロードしない
     "source=pfe-go-mod-cache,target=/go/pkg/mod,type=volume"
   ],
-  "postCreateCommand": "bash .devcontainer/post-create.sh /go/pkg/mod",
+  // /go/pkg は、volume をマウントするときに Docker が root の所有で作る。Go は /go/pkg/sumdb にも書き込むので、親ごと所有者を直す
+  "postCreateCommand": "bash .devcontainer/post-create.sh /go/pkg",
   "forwardPorts": [8084],
   "portsAttributes": {
     "8084": { "label": "bespoke-dev-portal-service" }
