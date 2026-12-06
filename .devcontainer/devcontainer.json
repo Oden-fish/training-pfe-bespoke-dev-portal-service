@@ -1,0 +1,52 @@
+// Dev Container の定義(training-pfe-workshop の開発環境ガイド 3.3)。
+// ツールのバージョンは training-pfe-workshop の versions.env に合わせる。
+{
+  "name": "bespoke-dev-portal-service",
+  // versions.env の DEVCONTAINER_GO_TAG
+  "image": "mcr.microsoft.com/devcontainers/go:1.27",
+  "features": {
+    // サーバーの Docker Engine をコンテナの中から使う(docker.sock を共有)
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": { "moby": false },
+    // versions.env の KUBECTL_VERSION / HELM_VERSION。kind は post-create.sh で入れる
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "version": "1.37.3",
+      "helm": "4.3.2",
+      "minikube": "none"
+    },
+    // versions.env の GH_CLI_VERSION
+    "ghcr.io/devcontainers/features/github-cli:1": { "version": "2.106.1" }
+  },
+  // サーバーのネットワークをそのまま使う。localhost で KinD の API サーバーに届く
+  "runArgs": ["--network=host"],
+  // ソースをサーバーと同じパスにマウントする。docker や Testcontainers のバインドマウントは
+  // サーバーの Docker Engine がパスを解釈するので、コンテナの中とサーバーでパスをそろえておく
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  // マウント元のディレクトリを先に作る(無いと Docker が root の所有で作ってしまう)
+  "initializeCommand": ["mkdir", "-p", "${localEnv:HOME}/.kube", "${localEnv:HOME}/.config/gh"],
+  "containerEnv": {
+    // Testcontainers が起動したコンテナに localhost で接続させる
+    "TESTCONTAINERS_HOST_OVERRIDE": "localhost"
+  },
+  "mounts": [
+    // サーバーでログインした GitHub CLI の情報と、KinD の接続情報(このサービスは ~/.kube/config で KinD に接続する)
+    "source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,type=bind",
+    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind",
+    // Go の module のキャッシュ(Go のリポジトリで共通)。コンテナを作り直しても再ダウンロードしない
+    "source=pfe-go-mod-cache,target=/go/pkg/mod,type=volume"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh /go/pkg/mod",
+  "forwardPorts": [8084],
+  "portsAttributes": {
+    "8084": { "label": "bespoke-dev-portal-service" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "humao.rest-client",
+        "redhat.vscode-yaml"
+      ]
+    }
+  }
+}
