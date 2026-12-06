@@ -1,0 +1,7 @@
+# 改行コードを LF にそろえる(Windows で CRLF が混ざるのを防ぐ)。
+# テキストかどうかは Git が自動で判定する。
+* text=auto eol=lf
+
+# Windows のスクリプトだけは CRLF にする(Maven Wrapper の mvnw.cmd など)
+*.cmd text eol=crlf
+*.bat text eol=crlf
