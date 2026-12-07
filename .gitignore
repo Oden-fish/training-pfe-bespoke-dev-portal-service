@@ -32,3 +32,6 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# make build の実行ファイルと、make lint / make image が入れる開発ツール
+/bin/
