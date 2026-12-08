@@ -1,0 +1,19 @@
+# 処理の中身は Makefile にある。道具の準備や push は、プラットフォームチームの reusable workflow に任せる。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "release/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # uses には式を使えないので Owner を直接書く。別の Organization に移植するときは、この行を置き換える
+    uses: Oden-fish/training-pfe-platform-pipelines/.github/workflows/ci.yaml@feature/github-actions
+    with:
+      language: go
+    secrets:
+      registry-password: ${{ secrets.REGISTRY_PASSWORD }}
