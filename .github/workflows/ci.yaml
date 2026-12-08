@@ -12,7 +12,7 @@ permissions:
 jobs:
   ci:
     # uses には式を使えないので Owner を直接書く。別の Organization に移植するときは、この行を置き換える
-    uses: Oden-fish/training-pfe-platform-pipelines/.github/workflows/ci.yaml@feature/github-actions
+    uses: Oden-fish/training-pfe-platform-pipelines/.github/workflows/ci.yaml@v1
     with:
       language: go
     secrets:
