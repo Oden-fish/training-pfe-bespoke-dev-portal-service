@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>開発環境ポータル</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>開発環境ポータル</h1>
+    <p>自分専用の Kubernetes のクラスター(vCluster)を作ります。与信審査アプリと、アプリが使う PostgreSQL、Valkey、Kafka も一緒に入ります。</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>環境を作る</h2>
+      <form id="create-form">
+        <label>名前 <input name="name" required maxlength="20" pattern="[a-z]([-a-z0-9]*[a-z0-9])?" placeholder="例: feature-x" autocomplete="off"></label>
+        <label class="inline"><input type="checkbox" name="appEnabled" checked> アプリとデータサービスを入れる</label>
+        <details>
+          <summary>バージョンを指定する(省略すると、プラットフォームの既定のバージョン)</summary>
+          <label>chart のバージョン <input name="chartVersion" placeholder="例: 0.0.0-sha-1a2b3c4" autocomplete="off"></label>
+          <fieldset>
+            <legend>サービスのイメージのタグ(試したいサービスだけ)</legend>
+            <label>application <input name="tag-application" placeholder="例: sha-1a2b3c4" autocomplete="off"></label>
+            <label>status <input name="tag-status" autocomplete="off"></label>
+            <label>notification <input name="tag-notification" autocomplete="off"></label>
+            <label>portal <input name="tag-portal" autocomplete="off"></label>
+          </fieldset>
+        </details>
+        <button type="submit">作る</button>
+        <p id="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>環境の一覧</h2>
+      <table>
+        <thead>
+          <tr><th>名前</th><th>状態</th><th>アプリ</th><th>接続のしかた</th><th></th></tr>
+        </thead>
+        <tbody id="environments">
+          <tr><td colspan="5">読み込み中…</td></tr>
+        </tbody>
+      </table>
+      <p class="note">状態は 5 秒ごとに更新します。環境ができるまで 5〜10 分かかります。</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
