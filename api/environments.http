@@ -1,0 +1,40 @@
+# 動作確認用のリクエスト。VS Code で開き、各リクエストの上の「Send Request」をクリックする(REST Client の拡張機能)。
+# 先に make run を実行しておく(KinD のクラスターに、Ch6 のプラットフォーム API が入っていること)。
+@base = http://localhost:8084
+
+### 開発環境の一覧
+GET {{base}}/api/environments
+
+### 開発環境を作る(名前空間 env-dev1 と、その中の Environment ができる)
+POST {{base}}/api/environments
+Content-Type: application/json
+
+{
+  "name": "dev1",
+  "app": {
+    "enabled": true
+  }
+}
+
+### 自分のサービスの新しいイメージで作る(タグを省略したサービスは chart の既定のタグ)
+POST {{base}}/api/environments
+Content-Type: application/json
+
+{
+  "name": "feature-x",
+  "app": {
+    "enabled": true,
+    "tags": {
+      "status": "sha-1a2b3c4"
+    }
+  }
+}
+
+### 1 つの開発環境の状態
+GET {{base}}/api/environments/dev1
+
+### 開発環境を消す(中のリソースが消えた後に、ポータルが名前空間も消す)
+DELETE {{base}}/api/environments/dev1
+
+### ヘルスチェック
+GET {{base}}/healthz
